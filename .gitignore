@@ -1,0 +1,14 @@
+.idea/
+.vscode/
+.DS_Store
+*.iml
+**/target/
+**/node_modules/
+**/dist/
+.env
+*.tgz
+coverage/
+.scannerwork/
+.reference-source/
+.tools/
+rendered/

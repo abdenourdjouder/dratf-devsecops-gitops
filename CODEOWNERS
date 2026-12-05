@@ -1,0 +1,7 @@
+# Replace team/user placeholders when the repository is adopted.
+* @GITHUB_PLATFORM_TEAM
+/helm/ @GITHUB_PLATFORM_TEAM
+/kubernetes/ @GITHUB_PLATFORM_TEAM
+/argocd/ @GITHUB_PLATFORM_TEAM
+/.github/ @GITHUB_SECURITY_TEAM
+/security/ @GITHUB_SECURITY_TEAM

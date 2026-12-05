@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: order-service
+immutable: true
+data:
+  SERVER_PORT: "8080"
+  DB_URL: jdbc:mysql://mysql:3306/platform_lab
+  DB_POOL_SIZE: "5"

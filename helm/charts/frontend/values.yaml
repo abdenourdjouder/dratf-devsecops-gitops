@@ -1,0 +1,72 @@
+replicaCount: 1
+nameOverride: ""
+fullnameOverride: "frontend"
+image:
+  repository: REGISTRY_HOST/GITLAB_REPOSITORY/frontend
+  pullPolicy: IfNotPresent
+  tag: "1.0.0"
+imagePullSecrets: []
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+service:
+  name: "frontend"
+  type: ClusterIP
+  port: 80
+containerPort: 8080
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 101
+  fsGroup: 101
+  seccompProfile:
+    type: RuntimeDefault
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: [ALL]
+resources:
+  requests: {cpu: 50m, memory: 128Mi}
+  limits: {cpu: 500m, memory: 512Mi}
+env:
+  NGINX_ENTRYPOINT_QUIET_LOGS: "1"
+databaseSecret:
+  enabled: false
+  name: database-credentials
+  usernameKey: username
+  passwordKey: password
+livenessProbe:
+  httpGet: {path: /healthz, port: http}
+  initialDelaySeconds: 10
+  periodSeconds: 10
+readinessProbe:
+  httpGet: {path: /healthz, port: http}
+  initialDelaySeconds: 5
+  periodSeconds: 10
+startupProbe:
+  httpGet: {path: /healthz, port: http}
+  failureThreshold: 30
+  periodSeconds: 5
+ingress:
+  enabled: true
+  className: nginx
+  controllerNamespace: ingress-nginx
+  host: platform.example.invalid
+  annotations: {}
+  tls:
+    enabled: false
+    secretName: platform-tls
+networkPolicy:
+  enabled: true
+podDisruptionBudget:
+  enabled: false
+  minAvailable: 1
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
+nodeSelector: {}
+tolerations: []
+affinity: {}

@@ -1,0 +1,1 @@
+MySQL expects Secret {{ .Values.existingSecret.name }} with database, username, password, and root-password keys.

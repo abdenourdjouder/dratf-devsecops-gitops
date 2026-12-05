@@ -1,0 +1,73 @@
+replicaCount: 1
+nameOverride: ""
+fullnameOverride: "notification-service"
+image:
+  repository: REGISTRY_HOST/GITLAB_REPOSITORY/notification-service
+  pullPolicy: IfNotPresent
+  tag: "1.0.0"
+imagePullSecrets: []
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+service:
+  name: "notification-service"
+  type: ClusterIP
+  port: 8080
+containerPort: 8080
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  fsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: [ALL]
+resources:
+  requests: {cpu: 50m, memory: 128Mi}
+  limits: {cpu: 500m, memory: 512Mi}
+env:
+  SERVER_PORT: "8080"
+  DB_URL: "jdbc:mysql://mysql:3306/platform_lab"
+  DB_POOL_SIZE: "5"
+databaseSecret:
+  enabled: true
+  name: database-credentials
+  usernameKey: username
+  passwordKey: password
+livenessProbe:
+  httpGet: {path: /actuator/health/liveness, port: http}
+  initialDelaySeconds: 10
+  periodSeconds: 10
+readinessProbe:
+  httpGet: {path: /actuator/health/readiness, port: http}
+  initialDelaySeconds: 5
+  periodSeconds: 10
+startupProbe:
+  httpGet: {path: /actuator/health/liveness, port: http}
+  failureThreshold: 30
+  periodSeconds: 5
+ingress:
+  enabled: false
+  className: nginx
+  host: platform.example.invalid
+  annotations: {}
+  tls:
+    enabled: false
+    secretName: platform-tls
+networkPolicy:
+  enabled: true
+podDisruptionBudget:
+  enabled: false
+  minAvailable: 1
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
+nodeSelector: {}
+tolerations: []
+affinity: {}

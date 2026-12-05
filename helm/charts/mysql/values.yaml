@@ -1,0 +1,39 @@
+replicaCount: 1
+nameOverride: ""
+fullnameOverride: "mysql"
+image:
+  repository: mysql
+  tag: "8.4.6"
+  pullPolicy: IfNotPresent
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+service:
+  name: mysql
+  port: 3306
+existingSecret:
+  name: database-credentials
+  databaseKey: database
+  usernameKey: username
+  passwordKey: password
+  rootPasswordKey: root-password
+persistence:
+  enabled: true
+  accessModes: [ReadWriteOnce]
+  size: 8Gi
+  storageClass: REPLACE_STORAGE_CLASS
+resources:
+  requests: {cpu: 100m, memory: 256Mi}
+  limits: {cpu: 1000m, memory: 1Gi}
+podSecurityContext:
+  fsGroup: 999
+  seccompProfile: {type: RuntimeDefault}
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities: {drop: [ALL]}
+  runAsNonRoot: true
+  runAsUser: 999
+networkPolicy:
+  enabled: true

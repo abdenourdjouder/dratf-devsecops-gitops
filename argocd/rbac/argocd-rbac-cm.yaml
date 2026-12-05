@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-rbac-cm
+  namespace: argocd
+data:
+  policy.default: role:readonly
+  policy.csv: |
+    p, role:platform-developer, applications, get, platform-devsecops/*, allow
+    p, role:platform-developer, logs, get, platform-devsecops/*, allow
+    p, role:platform-deployer, applications, get, platform-devsecops/*, allow
+    p, role:platform-deployer, applications, sync, platform-devsecops/*, allow
+    g, platform-developers, role:platform-developer
+    g, platform-deployers, role:platform-deployer
+  scopes: '[groups]'
