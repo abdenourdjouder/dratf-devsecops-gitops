@@ -1,0 +1,25 @@
+name: Mirror main to GitLab
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions: {contents: read}
+concurrency: {group: github-to-gitlab, cancel-in-progress: false}
+jobs:
+  sync:
+    if: github.repository_owner == 'abdenourdjouder'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: gitlab-mirror
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {fetch-depth: 0, persist-credentials: false}
+      - name: Mirror verified branch
+        env:
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+          GITLAB_REPOSITORY: ${{ vars.GITLAB_REPOSITORY }}
+        run: |
+          set -euo pipefail
+          test -n "$GITLAB_TOKEN" && test -n "$GITLAB_REPOSITORY"
+          auth=$(printf 'oauth2:%s' "$GITLAB_TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: Basic $auth" push "https://gitlab.com/${GITLAB_REPOSITORY}.git" HEAD:refs/heads/main

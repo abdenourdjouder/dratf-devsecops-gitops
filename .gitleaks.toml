@@ -1,0 +1,6 @@
+title = "Platform DevSecOps secret policy"
+[extend]
+useDefault = true
+[[allowlists]]
+description = "Documentation placeholders and test-only invalid addresses"
+paths = ['(^|/)\\.env\\.example$', '(^|/)kubernetes/platform/.*\\.example\\.yaml$']

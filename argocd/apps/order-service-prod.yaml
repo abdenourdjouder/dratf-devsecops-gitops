@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: order-service-prod
+  namespace: argocd
+  labels:
+    deployment-method: native-kustomize
+    environment: prod
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  project: platform-devsecops
+  source:
+    repoURL: https://GITLAB_HOST/GITLAB_GROUP/platform-devsecops-gitops-config.git
+    targetRevision: main
+    path: kubernetes/order-service/overlays/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: platform-prod
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: [CreateNamespace=true, ServerSideApply=true]

@@ -1,0 +1,55 @@
+name: platform-devsecops-gitops
+services:
+  mysql:
+    image: mysql:8.4.6
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-platform_lab}
+      MYSQL_USER: ${MYSQL_USER:-platform_app}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-replace-me}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-replace-root-me}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./application/database/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: [CMD-SHELL, 'mysqladmin ping -h 127.0.0.1 -u root -p"$${MYSQL_ROOT_PASSWORD}"']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks: [platform]
+    ports: ["3306:3306"]
+  member-service:
+    build: ./application/backend/member-service
+    image: local/member-service:dev
+    environment: &db-env
+      SERVER_PORT: 8080
+      DB_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-platform_lab}
+      DB_USERNAME: ${MYSQL_USER:-platform_app}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-replace-me}
+    depends_on: &database-ready {mysql: {condition: service_healthy}}
+    networks: [platform]
+  payment-service:
+    build: ./application/backend/payment-service
+    image: local/payment-service:dev
+    environment: *db-env
+    depends_on: *database-ready
+    networks: [platform]
+  order-service:
+    build: ./application/backend/order-service
+    image: local/order-service:dev
+    environment: *db-env
+    depends_on: *database-ready
+    networks: [platform]
+  notification-service:
+    build: ./application/backend/notification-service
+    image: local/notification-service:dev
+    environment: *db-env
+    depends_on: *database-ready
+    networks: [platform]
+  frontend:
+    build: ./application/frontend
+    image: local/frontend:dev
+    depends_on: [member-service, payment-service, order-service, notification-service]
+    ports: ["8080:8080"]
+    networks: [platform]
+networks: {platform: {driver: bridge}}
+volumes: {mysql-data: {}}

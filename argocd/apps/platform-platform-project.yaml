@@ -1,0 +1,18 @@
+# This Application is intentionally in argocd/root so the App-of-Apps creates it after itself.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-project
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  project: default
+  source:
+    repoURL: https://GITLAB_HOST/GITLAB_GROUP/platform-devsecops-gitops-config.git
+    targetRevision: main
+    path: argocd/project
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy: {automated: {prune: true, selfHeal: true}}

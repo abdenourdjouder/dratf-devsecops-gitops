@@ -1,0 +1,18 @@
+replicaCount: 2
+image:
+  tag: prod
+ingress:
+  host: platform.example.com
+  tls:
+    enabled: true
+    secretName: platform-tls
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+resources:
+  requests: {cpu: 100m, memory: 256Mi}
+  limits: {cpu: 1000m, memory: 1Gi}

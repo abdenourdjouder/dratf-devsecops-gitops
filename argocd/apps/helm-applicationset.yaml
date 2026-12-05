@@ -1,0 +1,45 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: platform-helm
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  generators:
+    - matrix:
+        generators:
+          - list:
+              elements:
+                - component: frontend
+                - component: member-service
+                - component: payment-service
+                - component: notification-service
+                - component: mysql
+          - list:
+              elements:
+                - environment: dev
+                  revision: main
+                - environment: prod
+                  revision: main
+  template:
+    metadata:
+      name: '{{component}}-{{environment}}'
+      labels:
+        deployment-method: helm
+        environment: '{{environment}}'
+    spec:
+      project: platform-devsecops
+      source:
+        repoURL: https://GITLAB_HOST/GITLAB_GROUP/platform-devsecops-gitops-config.git
+        targetRevision: '{{revision}}'
+        path: 'helm/charts/{{component}}'
+        helm:
+          releaseName: '{{component}}'
+          valueFiles: ['values-{{environment}}.yaml']
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: 'platform-{{environment}}'
+      syncPolicy:
+        automated: {prune: true, selfHeal: true}
+        syncOptions: [CreateNamespace=true, ServerSideApply=true]

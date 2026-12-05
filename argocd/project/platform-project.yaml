@@ -1,0 +1,49 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platform-devsecops
+  namespace: argocd
+spec:
+  description: Least-privilege project for the platform laboratory
+  sourceRepos:
+    - https://GITLAB_HOST/GITLAB_GROUP/platform-devsecops-gitops-config.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: platform-dev
+    - server: https://kubernetes.default.svc
+      namespace: platform-prod
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: ""
+      kind: ConfigMap
+    - group: ""
+      kind: Service
+    - group: ""
+      kind: ServiceAccount
+    - group: apps
+      kind: Deployment
+    - group: apps
+      kind: StatefulSet
+    - group: autoscaling
+      kind: HorizontalPodAutoscaler
+    - group: networking.k8s.io
+      kind: Ingress
+    - group: networking.k8s.io
+      kind: NetworkPolicy
+    - group: policy
+      kind: PodDisruptionBudget
+    - group: batch
+      kind: Job
+  roles:
+    - name: developer
+      description: Read-only platform developer access
+      policies:
+        - p, proj:platform-devsecops:developer, applications, get, platform-devsecops/*, allow
+        - p, proj:platform-devsecops:developer, logs, get, platform-devsecops/*, allow
+      groups: [platform-developers]
+    - name: deployer
+      description: Sync applications but not change projects or clusters
+      policies:
+        - p, proj:platform-devsecops:deployer, applications, get, platform-devsecops/*, allow
+        - p, proj:platform-devsecops:deployer, applications, sync, platform-devsecops/*, allow
+      groups: [platform-deployers]

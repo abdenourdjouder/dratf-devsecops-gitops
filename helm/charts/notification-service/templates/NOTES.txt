@@ -1,0 +1,2 @@
+1. Confirm the referenced Secret {{ .Values.databaseSecret.name | default "(none)" }} exists when database access is enabled.
+2. Check the deployment with: kubectl get deploy,svc,pods -n <namespace>

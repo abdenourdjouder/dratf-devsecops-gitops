@@ -1,0 +1,6 @@
+.git
+.reference-source
+**/node_modules
+**/target
+**/dist
+**/.idea
